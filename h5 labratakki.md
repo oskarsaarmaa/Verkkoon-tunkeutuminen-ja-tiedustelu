@@ -78,4 +78,100 @@ mininet> h3 cat /tmp/ssh.log
 
 ## b) ICMP Spoofing ja TCP Session Hijacking
 
+Harjoitukset suoritettiin hakemistossa 01-Network-Security-Lab, jossa käytetään valmista keskitin- eli hub-topologiaa (sudo python3 hub_topo.py). Hub lähettää kaiken verkkoliikenteen kaikkiin portteihin, mikä mahdollistaa liikenteen haistelun (sniffing) Pythonin Scapy-kirjastolla.
+
+### ICMP Spoofing Attack
+
+Miten tekniikka toimii?
+
+* ICMP (Internet Control Message Protocol) on verkkokerroksen apuprotokolla, jota käytetään virheilmoituksiin ja yhteyksien testaamiseen (esim. ping-komento lähettää ICMP Echo Request -paketin ja odottaa ICMP Echo Reply -vastausta).
+> Haavoittuvuus: ICMP-paketeissa ei ole lähdeosoitteen varmennusta (Source IP authentication). Kuka tahansa samassa verkossa liikennettä näkevä voi lukea saapuvan ping-pyynnön tunnistenumerot (ID ja Sequence number) ja lähettää takaisin väärennetyn vastauksen nopeammin kuin oikea kohdekone ehtii vastata.
+
+
+### Hyökkäyksen vaiheet
+
+Hyökkääjä (h1 tai h3) käynnisti sniff_icmp.py-skriptin, joka kuuntelee verkon ICMP-pyyntöjä ja generoi niihin väärennettyjä vastauksia. Uhri (h2) lähetti ping-pyynnön olemattomaan IP-osoitteeseen (esim. 10.0.0.x), johon ei normaalisti tulisi vastausta:
+
+```bash
+# Käynnistetään hub-topologia
+root@mininet-vm:~/01-Network-Security-Lab# sudo python3 hub_topo.py
+
+# Hyökkääjä käynnistää kuuntelu- ja väärennysskriptin
+mininet> h1 python3 sniff_icmp.py > /tmp/icmp.log 2>&1 &
+
+# Uhri (h2) pingaa olematonta osoitetta 10.0.0.x
+mininet> h2 ping -c 3 10.0.0.x
+
+# Tarkistetaan hyökkääjän loki
+mininet> h1 cat /tmp/icmp.log
+
+```
+
+###  TCP Session Hijacking Attack
+
+Miten tekniikka toimii?
+
+* TCP (Transmission Control Protocol) on yhteydellinen kuljetuskerroksen protokolla, joka pitää datan järjestyksessä kahden laskurin avulla: Sequence Number (SEQ) (lähetetyn datan tavulaskuri) ja Acknowledgment Number (ACK) (seuraavaksi odotetun tavun numero).
+> Haavoittuvuus: Jos hyökkääjä näkee verkkoliikenteen (hub-verkossa tai ARP-myrkytyksen jälkeen), hän voi lukea suoraan salaamattomien TCP-pakettien otsikoista aktiivisen yhteyden porttinumerot sekä senhetkiset SEQ- ja ACK-arvot.
+
+* Hyökkäyksen kulku: Hyökkääjä (h3) rakentaa väärennetyn TCP-paketin, jossa on uhrin (h2) lähde-IP ja -portti sekä seuraava odotettu SEQ-numero, ja lähettää sen palvelimelle (h1). Palvelin luulee paketin tulevan aidolta asiakkaalta ja tulostaa tai suorittaa sen sisällön. Tämän jälkeen aidon asiakkaan (h2) seuraavat paketit hylätään, koska niiden sekvenssinumero on jäänyt jälkeen (out of window).
+
+### Hyökkäyksen vaiheet
+
+```bash
+mininet> h1 python3 tcp_server.py > /tmp/tcp_srv.log 2>&1 &
+
+# Hyökkääjä (h3) kaappaa aktiivisen istunnon tiedot ja injektoi datan
+mininet> h3 python3 sniff_tcp_session.py
+
+# Ajetaan python tiedosto
+mininet> h3 python3 tcp_hijack.py
+
+# Tarkistetaan palvelimen (h1) vastaanottama data
+mininet> h1 cat /tmp/tcp_srv.log
+ 
+```
+
+
+## c) TCP SYN-Flood -hyökkäys (SDN DDoS Simulation)
+
+Harjoitus suoritettiin hakemistossa 02-SDN-DDos_Simulation. Ympäristö simuloi ohjelmallisesti ohjattua verkkoa (SDN - Software-Defined Networking), jossa Ryu-ohjain ja koneoppimismalli tarkkailevat OpenFlow-kytkinten liikennetilastoja ja pyrkivät rajoittamaan palvelunestohyökkäystä.
+
+### Miten TCP SYN-Flood -hyökkäys toimii?
+
+Normaali TCP-yhteys avataan aina kolmivaiheisella kättelyllä (3-way handshake):
+
+1. Asiakas lähettää palvelimelle SYN-paketin (Synchronize).
+2. Palvelin varaa muistista tilaa yhteydelle, tallentaa yhteyden tilan (SYN_RECEIVED) ja vastaa SYN-ACK-paketilla.
+3. Asiakas vahvistaa yhteyden ACK-paketilla, minkä jälkeen tiedonsiirto alkaa.
+
+Hyökkäyksen mekanismi:
+
+* TCP SYN-Flood on palvelunestohyökkäys (DoS / DDoS), jossa hyökkääjä lähettää palvelimelle valtavan määrän SYN-paketteja täydellä nopeudella (--flood), mutta ei koskaan lähetä viimeistä ACK-pakettia.
+* Lisäksi hyökkääjä väärentää pakettien lähde-IP-osoitteen (IP Spoofing, esim. 10.1.1.1), jolloin palvelin lähettää SYN-ACK-vastaukset olemattomaan osoitteeseen eikä saa niihin koskaan kuittausta.
+* Palvelimen puoliksi avointen yhteyksien jono (SYN backlog queue) täyttyy nopeasti, eikä palvelin pysty enää palvelemaan laillisia käyttäjiä.
+
+### Hyökkäyksen vaiheet
+
+```bash
+# Terminaali 2: Mininet-topologia ja hping3 SYN-Flood -ajo
+root@mininet-vm:~/02-SDN-DDos_Simulation# sudo python3 tree_topology.py
+
+# Terminaali 1: Ryu SDN -ohjaimen liikennevalvonta (main.py)
+root@mininet-vm:~/02-SDN-DDos_Simulation# PYTHONPATH=. ryu-manager main.py
+
+```
+
+
+## Lähteet:
+
+Network Protocols and Vulnerabilities (03-mininet.pdf): luentokalvot verkkoprotokollista, TCP/IP- ja ARP-haavoittuvuuksista sekä Mininet-harjoitusohjeista.
+
+Kurssin tehtävänanto - h5 Labratakki.
+
+Mininet Labs harjoitukset erityisesti readme tiedostot
+
+
+
+
 
