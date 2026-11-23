@@ -1,3 +1,5 @@
+# Tehtävä on keskeneräinen en saanut mininet konetta toimimaan.
+
 ## a) ARP-myrkytys 
 
 ### Miten hyökkäys toimii teoriassa?
