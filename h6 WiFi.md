@@ -1,14 +1,22 @@
+## a) Wifi Challange Lab
+
+Tutustuin WiFiChallenge Lab -harjoitusympäristöön lukemalla readme tiedoston ja käynnistämällä virtuaalikoneen. Lähin tekemään tehtäviä tarvittaeessa vinkkien avulla [WifiChallange LAB:ssa](https://lab.wifichallenge.com/challenges).
+
+## b) Wifi Lab harjoitukset
+
 <details>
-<summary>Labra 1</summary>
+<summary>Tehtävä 00: /root/flag.txt</summary>
 
 <img width="1643" height="930" alt="image" src="https://github.com/user-attachments/assets/4e99566a-3f64-400c-b31b-dc23126a203b" />
 
 </details>
 
+* Ensimmäisen harjoituksen lipun sain ajamalla terminaalissa `sudo cat /root/flag.txt`. Lippu: `flag{2162ae75cdefc5f731dfed4efa8b92743d1fb556}`.
+
 
 
 <details>
-<summary>Labra 2</summary>
+<summary>Tehtävä 01: wifi-global</summary>
 
 <img width="1138" height="1024" alt="image" src="https://github.com/user-attachments/assets/43336e03-3617-4177-a785-23c44a710995" />
 
@@ -17,9 +25,10 @@
 
 </details>
 
+* Sain lipun selville käynnistämällä langattoman verkon skannauksen `monitor`-tilassa olvelalla `wlan70`-liittymällä komennolla `sudo airodump-ng wlan70`. Terminaaliin avautuvasta listauksesta paikallistin `wifi-global` (`F0:9F:C2:71:22:17`).
 
 <details>
-<summary>Labra 3</summary>
+<summary>Tehtävä 02: Wifi-IT</summary>
 
 <img width="1114" height="922" alt="image" src="https://github.com/user-attachments/assets/b79c183e-5562-40c3-a9cf-81605497a953" />
 
@@ -29,9 +38,11 @@
 
 </details>
 
+* Jatkasin langattoman verkon tuloksien tarkkailua, listauksesta löyty `wifi-IT` ja siihen yhdistetty asiakaslaite (`10:F9:6F:AC:53:52`).
+
 
 <details>
-<summary>Labra 4</summary>
+<summary>Tehtävä 03: Asiakaslaitteen `78:C1:A7:BF:72:46` probe-pyyntö</summary>
 
 <img width="1101" height="995" alt="image" src="https://github.com/user-attachments/assets/f40b2123-3a16-4cbb-bb32-37d9502f5357" />
 
@@ -39,12 +50,9 @@
 
 </details>
 
-<details>
-<summary>Labra 5</summary>
-
-<img width="906" height="476" alt="image" src="https://github.com/user-attachments/assets/16a802c6-aacc-448e-b327-cbdd027224a4" />
+* Listauksesta `STATION`-kohdasta löyty MAC osoite: `78:C1:A7:BF:72:4`, jonka nimi on `wifi-offices, Jason`.
 
 
-</details>
+## c) Suhtautuminen WLAN turvallisuuteen 
 
 
