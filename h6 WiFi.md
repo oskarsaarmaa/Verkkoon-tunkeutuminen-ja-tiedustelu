@@ -71,4 +71,13 @@ Tutustuin WiFiChallenge Lab -harjoitusympäristöön lukemalla readme tiedoston 
 * Tietoturvan kannalta välttämättömiä perusvaatimuksia ovat vahva siirtotien salaus (WPA2/WPA3), salaamattomien hallintaprotokollien (HTTP) korvaaminen salatuilla (HTTPS/TLS) sekä vieras- ja sisäverkkojen selkeä erottelu toisistaan.
 
 
+## Lähteet
+
+Larin luento materjaali: Kurssin moodle sivu / https://terokarvinen.com/
+
+WifiChallangeLab vinkit, ohjeet ja tehtävät itsessään: https://lab.wifichallenge.com/challenges
+
+Virtuaalikoneen readme tiedosto
+
+
 
