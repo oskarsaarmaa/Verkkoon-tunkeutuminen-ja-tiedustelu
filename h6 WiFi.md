@@ -55,4 +55,20 @@ Tutustuin WiFiChallenge Lab -harjoitusympäristöön lukemalla readme tiedoston 
 
 ## c) Suhtautuminen WLAN turvallisuuteen 
 
+### Lähtötaso
+
+* Aiempien opintojen pohjalta langaton lähiverkko (WLAN) hahmottui ensisijaisesti verkon rakenteen, topologian ja tiedonsiirron kautta, kun taas tietoturvariskit jäivät teoreettisemmalle tasolle.
+
+### Havainnot tehtävästä
+
+* Passiivinen kuuntelu ja tiedustelu (Recon): Koska radioliikenne etenee vapaasti ilmatilassa, monitor-tilassa toimivalla verkkokortilla (airodump-ng) voidaan täysin huomaamattomasti kartoittaa tukiasemien BSSID-osoitteet, kanavat, salausmenetelmät sekä yhdistettyjen asiakaslaitteiden MAC-osoitteet.
+* Asiakaslaitteiden vuotama tieto (Probe-kehykset): Päätelaitteet lähettävät aktiivisesti probe-pyyntöjä etsiessään aiemmin tallennettuja verkkoja (Probes), mikä paljastaa ulkopuoliselle tarkkailijalle laitteiden käyttämiä verkkoja ilman yhteyden muodostamista.
+
+
+### Johtopäätökset ja vaikutus omaan suhtautumiseen
+
+* Langattomaan verkkoon ei voida luottaa pelkän fyysisen sijainnin tai piilotettujen asetusten perusteella, vaan ilmatie tulee olettaa aina avoimeksi kuuntelulle.
+* Tietoturvan kannalta välttämättömiä perusvaatimuksia ovat vahva siirtotien salaus (WPA2/WPA3), salaamattomien hallintaprotokollien (HTTP) korvaaminen salatuilla (HTTPS/TLS) sekä vieras- ja sisäverkkojen selkeä erottelu toisistaan.
+
+
 
