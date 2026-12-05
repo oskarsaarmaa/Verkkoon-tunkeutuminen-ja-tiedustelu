@@ -1,0 +1,135 @@
+## x) Luntti: Verkkoliikenteen ja signaalien analyysi, manipulointi ja purku
+
+Tämä luntti kokoaa keskeiset työnkulut, komennot, suodattimet ja vianmääritysvinkit kurssin aihealueilta (verkko, liikenteen kaappaus/purku/manipulointi sekä SDR ja radiosignaalit).
+
+
+### 1. Yleinen etenemismalli ("Is it actionable?")
+
+1. **Kartoita kohde ja ympäristö:** Selvitä verkkorajapinnat, IP- ja MAC-osoitteet, portit tai radiotaajuus, kaistanleveys ja näytteenottotaajuus.
+2. **Tallenna raakadata ennen suodatusta:** Säilytä aina alkuperäinen `.pcap` tai raaka IQ-näyte, jotta näet kokonaisuuden, jos suodatin tai demodulointi rajasi jotain pois.
+3. **Erottele kerrokset ja kentät:** Pilko paketti TCP/IP-kerroksiin tai signaali aikatasoon, modulaatioon, kehyksiin ja bitteihin.
+4. **Vertaa muuttuvaa ja vakiota dataa:** Katso mikä pysyy samana ja mikä muuttuu eri pyyntöjen, painallusten tai tilojen välillä (ID, tila/komento, laskuri, aikaleima, tarkiste).
+5. **Arvioi toimintakelpoisuus:** Voiko datan purkaa/lukea, muokata tai toistaa, ja estääkö jokin (esim. salaus/TLS, tarkistussumma, osoitteet tai istuntotila) sen suoran hyödyntämisen?
+
+
+### 2. Verkko, tiedustelu ja yhteyksien tarkistus
+
+```bash
+# Rajapinnat, osoitteet ja reititys
+ip -br a
+ip r
+hostname -I
+
+# ARP-välimuisti ja kuuntelevat / aktiiviset portit
+ip neigh
+ss -tulpn
+ss -tupn
+
+# Yhteys, nimipalvelut ja porttitesti
+ping -c 4 1.1.1.1
+host example.com
+dig +short example.com
+nc -vz <target_ip> <port>
+
+```
+
+### 3. Verkkoliikenteen kaappaus, suodatus ja purku
+
+#### `tcpdump` ja `tshark`
+```bash
+# Kaappaus rajapinnalta tiedostoon (-s0 = koko kehys, -nn = ei nimenselvitystä)
+sudo tcpdump -i <interface> -nn -s0 -w capture.pcap
+
+# Suodatettu kaappaus tai luku tiedostosta
+sudo tcpdump -i <interface> -nn host <ip> and port <port>
+tcpdump -nne -r capture.pcap | head -n 30
+
+# Suodatus ja kenttien poiminta tsharkilla
+tshark -r capture.pcap -Y "http || dns"
+tshark -r capture.pcap -Y "tcp.flags.syn==1 && tcp.flags.ack==0"
+tshark -r capture.pcap -Y "http.request" -T fields -e ip.src -e ip.dst -e http.request.method -e http.host -e http.request.uri
+
+```
+
+#### Wireshark-suodattimet
+
+* `ip.addr == <ip>` — liikenne tiettyyn IP-osoitteeseen.
+* `eth.addr == <mac>` — liikenne tietyn MAC-osoitteen kautta (hyödyllinen laitteen/verkkokortin tunnistuksessa).
+* `dns` — nimikyselyt ja vastaukset.
+* `http.request` — salaamattomat HTTP-pyynnöt.
+* `tls.handshake.type == 1` — TLS Client Hello (esim. SNI-nimen tarkasteluun, jos ei piilotettu).
+* `tcp.stream eq <nro>` — yhden TCP-yhteyden pakettivirran seuraaminen.
+* `frame contains "<teksti>"` — merkkijonohaku kehyksistä.
+
+
+#### TCP/IP-pinon neljä kerrosta pakettia purkaessa
+
+1. **Linkki / verkkoyhteys:** Kehys (`Ethernet II`), lähde- ja kohde-MAC-osoitteet, EtherType.
+2. **Verkko / Internet:** Paketti (`IPv4` / `IPv6` / `ICMP`), lähde- ja kohde-IP, protokolla, TTL.
+3. **Kuljetus:** Segmentti/datagrammi (`TCP` / `UDP`), lähde- ja kohdeportti, TCP-liput (`SYN`, `ACK`, `FIN`, `RST`), sekvenssi- ja ACK-numerot.
+4. **Sovellus:** Protokollan sisältö (`HTTP`, `DNS`, `SSH`, `TLS`-viestit jne.).
+
+### 4. Liikenteen manipulointi ja toisto
+
+```bash
+# pcap-tiedoston toisto verkkorajapintaan
+sudo tcpreplay -i <interface> capture.pcap
+sudo tcpreplay -i <interface> --pps=50 capture.pcap
+
+# Verkkoliitännän alas- ja ylösajo yhteyden katkasu-/palautustestissä
+sudo ip link set <interface> down
+sudo ip link set <interface> up
+
+```
+
+#### Kun manipulointi tai toisto ei toimi
+
+* **Salaus (TLS/HTTPS):** Sisältöä ei näe eikä voi muuttaa lennosta suoraan kaapatusta paketista ilman avaimia tai välityspalvelinta/päätepistettä.
+* **Osoitteet ja reititys:** Vanhat MAC- tai IP-osoitteet voivat estää reitityksen tai tulla hylätyksi kohteessa.
+* **Tarkistussummat ja ehjyys:** Muokattu paketti vaatii korjatut tarkistussummat (esim. IP/TCP checksum tai sovellus-/protokollatason CRC/allekirjoitus).
+* **Tila, aikaleimat ja laskurit:** Uudelleentoisto tai vanha paketti voi tulla hylätyksi istuntotilan, aikaleiman tai sekvenssin/laskurin vuoksi.
+
+
+### 5. SDR, radiosignaalien kaappaus ja purku
+
+#### `rtl_sdr` ja `rtl_433`
+
+```bash
+# Raaka-IQ-näytteen tallennus (esim. 433.92 MHz, 250 kSps)
+rtl_sdr -f 433920000 -s 250000 -g 30 -n 1000000 sample.cu8
+
+# Automaattinen purku ja metadatatunnisteet
+rtl_433 -r sample.cu8 -M level -M protocol -M bits
+rtl_433 -r <tiedosto> -M level
+
+```
+
+#### Näyteformaatit ja muunnokset
+
+* Yleisiä raaka-IQ-muotoja: `.cu8` (unsigned 8-bit), `.cs8` (signed 8-bit), `.complex16s` / `.cs16` (signed 16-bit).
+* Kirjaa aina ylös **keskitaajuus (Hz)**, **näytteenottotaajuus (Sps)** ja **IQ-datatyyppi** – väärä sample rate tai datatyyppi vääristää ajat ja modulaation.
+
+```bash
+# Esimerkki: complex16s (signed 16-bit IQ) -> cs8 (signed 8-bit IQ)
+sox -t raw -e signed-integer -b 16 -c 2 -r 2000000 input.complex16s -t raw -e signed-integer -b 8 -c 2 output.cs8 gain -n
+
+```
+
+#### Signaali- ja bittianalyysi (URH / aaltomuoto)
+
+* **Modulaatio:**
+  * **ASK / OOK:** Amplitudi vaihtelee (signaali päällä/pois), yleinen mm. 433 MHz kaukosäätimissä ja antureissa.
+  * **FSK:** Taajuus vaihtelee kahden tai useamman taajuuden välillä.
+* **Raakabiteistä lopullisiin bitteihin:** Demoduloinnin ja kynnysarvon asettamisen jälkeen syntyy raakabittejä. Tarkista bitin kesto ajassa ja mahdollinen linjakoodaus (esim. Manchester, PPM, PWM tai suora NRZ) ennen kenttien tulkintaa.
+* **Tyypilliset bittikentät:**
+  * **Preamble / Sync:** Tahdistuskuvio (esim. `101010...` tai kiinteä alkutunniste).
+  * **Laite-ID:** Pysyy samana saman lähettimen viesteissä.
+  * **Komento / tila / kanava:** Muuttuu painikkeen, kanavan tai tilan vaihtuessa.
+  * **Tarkiste / CRC / laskuri:** Muuttuu viestien välillä tai suojaa kehyksen eheyden.
+ 
+
+  ### 6. Pikadiagnostiikka jumitilanteisiin
+* **Ei paketteja:** Tarkista rajapinta (`ip -br a`), poista liian tiukka suodatin ja varmista, että liikenne kulkee kaapattavan liitännän kautta.
+* **Pelkkää kohinaa SDR:ssä:** Tarkista taajuus, antenni/kaapeli ja gain-asetus.
+* **`rtl_433` ei pura:** Protokolla voi olla tuntematon, formaatti/sample rate väärä tai signaali vaatii manuaalista tarkastelua esim. URH:ssa.
+* **Epäselvät bitit URH:ssa:** Säädä kynnysarvoa (noise/center), tarkista sample rate ja linjakoodaus se
