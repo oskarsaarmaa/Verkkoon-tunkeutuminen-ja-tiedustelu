@@ -136,11 +136,20 @@ sox -t raw -e signed-integer -b 16 -c 2 -r 2000000 input.complex16s -t raw -e si
 
 
 
-## a) Analysoi signaali
+## a) Signaalin analyysi (`rtl_433`)
 
-Latasin [Merban github:sta](https://github.com/merbanan/rtl_433_tests) valmiin esimerkkisignaalin [keychain-1M38R-panic.cu8](https://github.com/merbanan/rtl_433_tests/blob/master/tests/simplisafe/keychain-1M38R-panic.cu8). 
+* **Valittu signaali:** `keychain-1M38R-panic.cu8` (`merbanan/rtl_433_tests`-repositoriosta, koko `128 K`).  [keychain-1M38R-panic.cu8](https://github.com/merbanan/rtl_433_tests/blob/master/tests/simplisafe/keychain-1M38R-panic.cu8)
+* **Käytetty työkalu:** `rtl_433` (versio `25.12 (2025-12-12)`)
 
+### käyetetyt komennot
 
+```bash
+mkdir -p ~/h7_testi && cd ~/h7_testi
+ls
+ls -lh keychain-1M38R-panic.cu8
+rtl_433 -r keychain-1M38R-panic.cu8 -M level -M protocol -M bits
+
+```
 
 <details>
 <summary>Tiedoston valmistelu</summary>
@@ -164,7 +173,19 @@ Latasin [Merban github:sta](https://github.com/merbanan/rtl_433_tests) valmiin e
 
 * Ajoin rtl_433 analyysin metadatatiedoilla: Käytin `-M level`, `-M protocol` ja `-M bits` lippuja, jotta näen purkutuloksen, signaalin tason/modulaation/bittien tiedot.
 
+* **Signaali- ja modulaatiotiedot:** Havaitsin modulaatioksi `ASK` ja taajuusmerkinnäksi `1.0 MHz`, signaalitasoiksi `RSSI: 1.4 dB`, kohinaksi `Noise: -20.6 dB` ja signaali-kohinasuhteeksi `SNR: 20.6 dB`.
 
+
+
+## b) Signaalin analyysi (`URH`)
+
+* **Signaali:** Valitsin saman signaalin kuin a) kohdassa, koska halusin verrata työkaluja tutulla signaalilla`keychain-1M38R-panic.cu8`.
+* **Käytetty työkalu:** Universal Radio Hacker (`urh`)
+
+### Työvaiheet
+
+* **Näytteenottotaajuus ja demodulointi:** Käytin taajuutena `1.0M`, tiedostonimeen perusteella valitsin taajuuden.
+* 
 
 ## Lähteet
 * **Kurssimateriaali:** *Verkkoon tunkeutuminen ja tiedustelu*  kurssisivu ja tehtävänanto (`h7 Analyysi`).
