@@ -134,8 +134,43 @@ sox -t raw -e signed-integer -b 16 -c 2 -r 2000000 input.complex16s -t raw -e si
 * **`rtl_433` ei pura:** Protokolla voi olla tuntematon, formaatti/sample rate väärä tai signaali vaatii manuaalista tarkastelua esim. URH:ssa.
 * **Epäselvät bitit URH:ssa:** Muuta kynnysarvoa (noise/center), tarkista sample rate ja linjakoodaus sekä vertaa useampaa peräkkäistä lähetystä.
 
+
+
+## a) Analysoi signaali
+
+Latasin [Merban github:sta](https://github.com/merbanan/rtl_433_tests) valmiin esimerkkisignaalin [keychain-1M38R-panic.cu8](https://github.com/merbanan/rtl_433_tests/blob/master/tests/simplisafe/keychain-1M38R-panic.cu8). 
+
+
+
+<details>
+<summary>Tiedoston valmistelu</summary>
+
+<img width="565" height="171" alt="image" src="https://github.com/user-attachments/assets/de1033fd-6eb9-465d-a10d-7a56d0ebf4bd" />
+
+</details>
+
+* Loin kansion `h7_testi`.
+* Siirsin `keychain-1M38R-panic.cu8` tiedoston `h7_testi` kansioon.
+* Tarkistin tiedoston koon.
+
+
+<details>
+<summary>rlt_433</summary>
+
+<img width="634" height="171" alt="image" src="https://github.com/user-attachments/assets/07dff2a6-fb74-4b61-aab3-f7a3cdc1e776" />
+
+
+</details>
+
+* Ajoin rtl_433 analyysin metadatatiedoilla: Käytin `-M level`, `-M protocol` ja `-M bits` lippuja, jotta näen purkutuloksen, signaalin tason/modulaation/bittien tiedot.
+
+
+
 ## Lähteet
 * **Kurssimateriaali:** *Verkkoon tunkeutuminen ja tiedustelu*  kurssisivu ja tehtävänanto (`h7 Analyysi`).
 * **Käyttöjärjestelmän ja työkalujen man-sivut:** `man ip`, `man ss`, `man nc`, `man tcpdump`, `man tshark`, `man tcpreplay`, `man sox` sekä `rtl_433`
 * Universal Radio Hacker (URH) -ohjeet/dokumentaatio. Luettavissa: https://github.com/jopohl/urh
+
+
+
 
