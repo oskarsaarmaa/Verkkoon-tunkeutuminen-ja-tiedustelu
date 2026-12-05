@@ -132,4 +132,10 @@ sox -t raw -e signed-integer -b 16 -c 2 -r 2000000 input.complex16s -t raw -e si
 * **Ei paketteja:** Tarkista rajapinta (`ip -br a`), poista liian tiukka suodatin ja varmista, että liikenne kulkee kaapattavan liitännän kautta.
 * **Pelkkää kohinaa SDR:ssä:** Tarkista taajuus, antenni/kaapeli ja gain-asetus.
 * **`rtl_433` ei pura:** Protokolla voi olla tuntematon, formaatti/sample rate väärä tai signaali vaatii manuaalista tarkastelua esim. URH:ssa.
-* **Epäselvät bitit URH:ssa:** Säädä kynnysarvoa (noise/center), tarkista sample rate ja linjakoodaus se
+* **Epäselvät bitit URH:ssa:** Muuta kynnysarvoa (noise/center), tarkista sample rate ja linjakoodaus sekä vertaa useampaa peräkkäistä lähetystä.
+
+## Lähteet
+* **Kurssimateriaali:** *Verkkoon tunkeutuminen ja tiedustelu*  kurssisivu ja tehtävänanto (`h7 Analyysi`).
+* **Käyttöjärjestelmän ja työkalujen man-sivut:** `man ip`, `man ss`, `man nc`, `man tcpdump`, `man tshark`, `man tcpreplay`, `man sox` sekä `rtl_433`
+* Universal Radio Hacker (URH) -ohjeet/dokumentaatio. Luettavissa: https://github.com/jopohl/urh
+
