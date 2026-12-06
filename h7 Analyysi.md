@@ -5,11 +5,11 @@ Tämä luntti kokoaa keskeiset työnkulut, komennot, suodattimet ja vianmäärit
 
 ### 1. Yleinen etenemismalli ("Is it actionable?")
 
-1. **Kartoita kohde ja ympäristö:** Selvitä verkkorajapinnat, IP- ja MAC-osoitteet, portit tai radiotaajuus, kaistanleveys ja näytteenottotaajuus.
-2. **Tallenna raakadata ennen suodatusta:** Säilytä aina alkuperäinen `.pcap` tai raaka IQ-näyte, jotta näet kokonaisuuden, jos suodatin tai demodulointi rajasi jotain pois.
-3. **Erottele kerrokset ja kentät:** Pilko paketti TCP/IP-kerroksiin tai signaali aikatasoon, modulaatioon, kehyksiin ja bitteihin.
-4. **Vertaa muuttuvaa ja vakiota dataa:** Katso mikä pysyy samana ja mikä muuttuu eri pyyntöjen, painallusten tai tilojen välillä (ID, tila/komento, laskuri, aikaleima, tarkiste).
-5. **Arvioi toimintakelpoisuus:** Voiko datan purkaa/lukea, muokata tai toistaa, ja estääkö jokin (esim. salaus/TLS, tarkistussumma, osoitteet tai istuntotila) sen suoran hyödyntämisen?
+1. **Kohteen ja ympäristön kartoitus:** On selvitettävä verkkorajapinnat, IP- ja MAC-osoitteet, portit tai radiotaajuus, kaistanleveys ja näytteenottotaajuus.
+2. **Raakadata on tallennettava ennen suodatusta:** Alkuperäinen `.pcap` tai raaka IQ-näyte, jotta näkee kokonaisuuden, jos suodatin tai demodulointi rajasi jotain pois.
+3. **Kerrokset ja kentät on hyvä erotella:** Pilkkoa paketit TCP/IP-kerroksiin tai signaali aikatasoon, modulaatioon, kehyksiin ja bitteihin.
+4. **Muuttuvan ja vakio datan vertailu:** Analsoi dataa mikä pysyy samana ja mikä muuttuu eri pyyntöjen, painallusten tai tilojen välillä (ID, tila/komento, laskuri, aikaleima, tarkiste).
+5. **Toimintakelpoisuuden arviointi:** Voiko dataa purkaa/lukea, muokata tai toistaa, ja estääkö jokin (esim. salaus/TLS, tarkistussumma, osoitteet tai istuntotila) sen suoraa hyödyntämistä?
 
 
 ### 2. Verkko, tiedustelu ja yhteyksien tarkistus
