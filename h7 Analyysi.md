@@ -5,11 +5,11 @@ Tämä luntti kokoaa keskeiset työnkulut, komennot, suodattimet ja vianmäärit
 
 ### 1. Yleinen etenemismalli ("Is it actionable?")
 
-1. **Kohteen ja ympäristön kartoitus:** On selvitettävä verkkorajapinnat, IP- ja MAC-osoitteet, portit tai radiotaajuus, kaistanleveys ja näytteenottotaajuus.
-2. **Raakadata on tallennettava ennen suodatusta:** Alkuperäinen `.pcap` tai raaka IQ-näyte, jotta näkee kokonaisuuden, jos suodatin tai demodulointi rajasi jotain pois.
-3. **Kerrokset ja kentät on hyvä erotella:** Pilkkoa paketit TCP/IP-kerroksiin tai signaali aikatasoon, modulaatioon, kehyksiin ja bitteihin.
-4. **Muuttuvan ja vakio datan vertailu:** Analsoi dataa mikä pysyy samana ja mikä muuttuu eri pyyntöjen, painallusten tai tilojen välillä (ID, tila/komento, laskuri, aikaleima, tarkiste).
-5. **Toimintakelpoisuuden arviointi:** Voiko dataa purkaa/lukea, muokata tai toistaa, ja estääkö jokin (esim. salaus/TLS, tarkistussumma, osoitteet tai istuntotila) sen suoraa hyödyntämistä?
+1. Kohteen ja ympäristön kartoitus: On selvitettävä verkkorajapinnat, IP- ja MAC-osoitteet, portit tai radiotaajuus, kaistanleveys ja näytteenottotaajuus.
+2. Raakadata on tallennettava ennen suodatusta: Alkuperäinen `.pcap` tai raaka IQ-näyte, jotta näkee kokonaisuuden, jos suodatin tai demodulointi rajasi jotain pois.
+3. Kerrokset ja kentät on hyvä erotella: Pilkkoa paketit TCP/IP-kerroksiin tai signaali aikatasoon, modulaatioon, kehyksiin ja bitteihin.
+4. Muuttuvan ja vakio datan vertailu: Analsoi dataa mikä pysyy samana ja mikä muuttuu eri pyyntöjen, painallusten tai tilojen välillä (ID, tila/komento, laskuri, aikaleima, tarkiste).
+5. Toimintakelpoisuuden arviointi: Voiko dataa purkaa/lukea, muokata tai toistaa, ja estääkö jokin (esim. salaus/TLS, tarkistussumma, osoitteet tai istuntotila) sen suoraa hyödyntämistä?
 
 
 ### 2. Verkko, tiedustelu ja yhteyksien tarkistus
@@ -64,10 +64,10 @@ tshark -r capture.pcap -Y "http.request" -T fields -e ip.src -e ip.dst -e http.r
 
 #### TCP/IP-pinon neljä kerrosta pakettia purkaessa
 
-1. **Linkki / verkkoyhteys:** Kehys (`Ethernet II`), lähde- ja kohde-MAC-osoitteet, EtherType.
-2. **Verkko / Internet:** Paketti (`IPv4` / `IPv6` / `ICMP`), lähde- ja kohde-IP, protokolla, TTL.
-3. **Kuljetus:** Segmentti/datagrammi (`TCP` / `UDP`), lähde- ja kohdeportti, TCP-liput (`SYN`, `ACK`, `FIN`, `RST`), sekvenssi- ja ACK-numerot.
-4. **Sovellus:** Protokollan sisältö (`HTTP`, `DNS`, `SSH`, `TLS`-viestit jne.).
+1. Linkki / verkkoyhteys: Kehys (`Ethernet II`), lähde- ja kohde-MAC-osoitteet, EtherType.
+2. Verkko / Internet: Paketti (`IPv4` / `IPv6` / `ICMP`), lähde- ja kohde-IP, protokolla, TTL.
+3. Kuljetus: Segmentti/datagrammi (`TCP` / `UDP`), lähde- ja kohdeportti, TCP-liput (`SYN`, `ACK`, `FIN`, `RST`), sekvenssi- ja ACK-numerot.
+4. Sovellus: Protokollan sisältö (`HTTP`, `DNS`, `SSH`, `TLS`-viestit jne.).
 
 ### 4. Liikenteen manipulointi ja toisto
 
@@ -84,10 +84,10 @@ sudo ip link set <interface> up
 
 #### Kun manipulointi tai toisto ei toimi
 
-* **Salaus (TLS/HTTPS):** Sisältöä ei näe eikä voi muuttaa lennosta suoraan kaapatusta paketista ilman avaimia tai välityspalvelinta/päätepistettä.
-* **Osoitteet ja reititys:** Vanhat MAC- tai IP-osoitteet voivat estää reitityksen tai tulla hylätyksi kohteessa.
-* **Tarkistussummat ja ehjyys:** Muokattu paketti vaatii korjatut tarkistussummat (esim. IP/TCP checksum tai sovellus-/protokollatason CRC/allekirjoitus).
-* **Tila, aikaleimat ja laskurit:** Uudelleentoisto tai vanha paketti voi tulla hylätyksi istuntotilan, aikaleiman tai sekvenssin/laskurin vuoksi.
+* Salaus (TLS/HTTPS): Sisältöä ei näe eikä voi muuttaa lennosta suoraan kaapatusta paketista ilman avaimia tai välityspalvelinta/päätepistettä.
+* Osoitteet ja reititys: Vanhat MAC- tai IP-osoitteet voivat estää reitityksen tai tulla hylätyksi kohteessa.
+* Tarkistussummat ja ehjyys: Muokattu paketti vaatii korjatut tarkistussummat (esim. IP/TCP checksum tai sovellus-/protokollatason CRC/allekirjoitus).
+* Tila, aikaleimat ja laskurit: Uudelleentoisto tai vanha paketti voi tulla hylätyksi istuntotilan, aikaleiman tai sekvenssin/laskurin vuoksi.
 
 
 ### 5. SDR, radiosignaalien kaappaus ja purku
@@ -118,28 +118,28 @@ sox -t raw -e signed-integer -b 16 -c 2 -r 2000000 input.complex16s -t raw -e si
 #### Signaali- ja bittianalyysi (URH / aaltomuoto)
 
 * **Modulaatio:**
-  * **ASK / OOK:** Amplitudi vaihtelee (signaali päällä/pois), yleinen mm. 433 MHz kaukosäätimissä ja antureissa.
-  * **FSK:** Taajuus vaihtelee kahden tai useamman taajuuden välillä.
-* **Raakabiteistä lopullisiin bitteihin:** Demoduloinnin ja kynnysarvon asettamisen jälkeen syntyy raakabittejä. Tarkista bitin kesto ajassa ja mahdollinen linjakoodaus (esim. Manchester, PPM, PWM tai suora NRZ) ennen kenttien tulkintaa.
-* **Tyypilliset bittikentät:**
-  * **Preamble / Sync:** Tahdistuskuvio (esim. `101010...` tai kiinteä alkutunniste).
-  * **Laite-ID:** Pysyy samana saman lähettimen viesteissä.
-  * **Komento / tila / kanava:** Muuttuu painikkeen, kanavan tai tilan vaihtuessa.
-  * **Tarkiste / CRC / laskuri:** Muuttuu viestien välillä tai suojaa kehyksen eheyden.
+  * ASK / OOK: Amplitudi vaihtelee (signaali päällä/pois), yleinen mm. 433 MHz kaukosäätimissä ja antureissa.
+  * FSK: Taajuus vaihtelee kahden tai useamman taajuuden välillä.
+* Raakabiteistä lopullisiin bitteihin: Demoduloinnin ja kynnysarvon asettamisen jälkeen syntyy raakabittejä. Tarkista bitin kesto ajassa ja mahdollinen linjakoodaus (esim. Manchester, PPM, PWM tai suora NRZ) ennen kenttien tulkintaa.
+* Tyypilliset bittikentät:
+  * Preamble / Sync: Tahdistuskuvio (esim. `101010...` tai kiinteä alkutunniste).
+  * Laite-ID: Pysyy samana saman lähettimen viesteissä.
+  * Komento / tila / kanava: Muuttuu painikkeen, kanavan tai tilan vaihtuessa.
+  * Tarkiste / CRC / laskuri: Muuttuu viestien välillä tai suojaa kehyksen eheyden.
  
 
   ### 6. Pikadiagnostiikka jumitilanteisiin
-* **Ei paketteja:** Tarkista rajapinta (`ip -br a`), poista liian tiukka suodatin ja varmista, että liikenne kulkee kaapattavan liitännän kautta.
-* **Pelkkää kohinaa SDR:ssä:** Tarkista taajuus, antenni/kaapeli ja gain-asetus.
-* **`rtl_433` ei pura:** Protokolla voi olla tuntematon, formaatti/sample rate väärä tai signaali vaatii manuaalista tarkastelua esim. URH:ssa.
-* **Epäselvät bitit URH:ssa:** Muuta kynnysarvoa (noise/center), tarkista sample rate ja linjakoodaus sekä vertaa useampaa peräkkäistä lähetystä.
+* Ei paketteja: Tarkista rajapinta (`ip -br a`), poista liian tiukka suodatin ja varmista, että liikenne kulkee kaapattavan liitännän kautta.
+* Pelkkää kohinaa SDR:ssä: Tarkista taajuus, antenni/kaapeli ja gain-asetus.
+* `rtl_433` ei pura: Protokolla voi olla tuntematon, formaatti/sample rate väärä tai signaali vaatii manuaalista tarkastelua esim. URH:ssa.
+* Epäselvät bitit URH:ssa: Muuta kynnysarvoa (noise/center), tarkista sample rate ja linjakoodaus sekä vertaa useampaa peräkkäistä lähetystä.
 
 
 
 ## a) Signaalin analyysi (`rtl_433`)
 
-* **Valittu signaali:** `keychain-1M38R-panic.cu8` (`merbanan/rtl_433_tests`-repositoriosta, koko `128 K`).  [keychain-1M38R-panic.cu8](https://github.com/merbanan/rtl_433_tests/blob/master/tests/simplisafe/keychain-1M38R-panic.cu8)
-* **Käytetty työkalu:** `rtl_433` (versio `25.12 (2025-12-12)`)
+* Valittu signaali: `keychain-1M38R-panic.cu8` (`merbanan/rtl_433_tests`-repositoriosta, koko `128 K`).  [keychain-1M38R-panic.cu8](https://github.com/merbanan/rtl_433_tests/blob/master/tests/simplisafe/keychain-1M38R-panic.cu8)
+* Käytetty työkalu: `rtl_433` (versio `25.12 (2025-12-12)`)
 
 ### käyetetyt komennot
 
@@ -173,23 +173,48 @@ rtl_433 -r keychain-1M38R-panic.cu8 -M level -M protocol -M bits
 
 * Ajoin rtl_433 analyysin metadatatiedoilla: Käytin `-M level`, `-M protocol` ja `-M bits` lippuja, jotta näen purkutuloksen, signaalin tason/modulaation/bittien tiedot.
 
-* **Signaali- ja modulaatiotiedot:** Havaitsin modulaatioksi `ASK` ja taajuusmerkinnäksi `1.0 MHz`, signaalitasoiksi `RSSI: 1.4 dB`, kohinaksi `Noise: -20.6 dB` ja signaali-kohinasuhteeksi `SNR: 20.6 dB`.
+* Signaali- ja modulaatiotiedot: Havaitsin modulaatioksi `ASK` ja taajuusmerkinnäksi `1.0 MHz`, signaalitasoiksi `RSSI: 1.4 dB`, kohinaksi `Noise: -20.6 dB` ja signaali-kohinasuhteeksi `SNR: 20.6 dB`.
 
 
 
 ## b) Signaalin analyysi (`URH`)
 
-* **Signaali:** Valitsin saman signaalin kuin a) kohdassa, koska halusin verrata työkaluja tutulla signaalilla`keychain-1M38R-panic.cu8`.
-* **Käytetty työkalu:** Universal Radio Hacker (`urh`)
+* Signaali: Valitsin saman signaalin kuin a) kohdassa, koska halusin verrata työkaluja tutulla signaalilla`keychain-1M38R-panic.cu8`.
+* Käytetty työkalu: Universal Radio Hacker (`urh`)
 
 ### Työvaiheet
 
-* **Näytteenottotaajuus ja demodulointi:** Käytin taajuutena `1.0M`, tiedostonimeen perusteella valitsin taajuuden.
-* 
+* Näytteenottotaajuus ja demodulointi: Käytin taajuutena `1.0M`, tiedostonimeen perusteella valitsin taajuuden.
+* Bittivirran ja kenttien tarkastelu: Siirryin *Analysis*-näkymään tarkastelemaan demoduloituja bittejä ja vertaamaan bittijaksoja `a)`-kohdan purkutulokseen.
+
+<details>
+<summary>URH</summary>
+
+<img width="2339" height="727" alt="image" src="https://github.com/user-attachments/assets/9a59570e-75aa-40c7-a981-75e71eb7108d" />
+
+
+
+<img width="2537" height="802" alt="image" src="https://github.com/user-attachments/assets/b8c5c2ee-6778-4668-9698-2bb64feb0d4d" />
+
+</details>
+
+
+### Bittien ja kenttien tulkinta
+
+* Preamble / Sync: Lähetyksen alussa erottuu selkeä `101010...`-vuorottelu, jolla vastaanotin tahdistuu ennen varsinaista dataa.
+* Laitteen ID: Tahdistuksen jälkeen seuraavissa bittijaksoissa kulkee laitetunnisteeseen liittyvä data (`a)`-kohdassa `Device ID: 1M38R`); pelkän yhden näytteen perusteella tarkkaa bittirajausta ei voi vahvistaa ilman vertailunäytettä.
+* Tila / Komento: Kehyksessä näkyy tila-/tapahtumatieto (`a)`-kohdassa `State: 1` ja `Contact Open` huolimatta tiedostonimen `panic`-merkinnästä).
+* Muut kentät / tarkisteet: Myöhemmissä biteissä ja tauon (`[Pause: 10406 samples]`) yhteydessä näkyy lisäbittejä, joihin voi liittyä esimerkiksi laskuri (`Sequence: 98`) tai tarkistebittejä.
+
+
+### Mitä analyysilla saatiin aikaan
+
+URH:lla näin signaalin aikarakenteen, `ASK`-demoduloinnin, alun `1010...` tahdistuksen ja virheettömän `NRZ`-bittipurun (`0.00%` virheitä). Yksittäisellä näytteellä kenttien tarkat rajat jäävät osittain arvioiksi, mutta analyysi täydentää hyvin `a)`-kohdan `rtl_433`-tulosta ja osoittaa, miten bittialueita voidaan tarkastella eri muodoissa (`Bit`, `Hex`, `Decimal`).
+
 
 ## Lähteet
-* **Kurssimateriaali:** *Verkkoon tunkeutuminen ja tiedustelu*  kurssisivu ja tehtävänanto (`h7 Analyysi`).
-* **Käyttöjärjestelmän ja työkalujen man-sivut:** `man ip`, `man ss`, `man nc`, `man tcpdump`, `man tshark`, `man tcpreplay`, `man sox` sekä `rtl_433`
+* Kurssimateriaali:** *Verkkoon tunkeutuminen ja tiedustelu*  kurssisivu ja tehtävänanto (`h7 Analyysi`).
+* Käyttöjärjestelmän ja työkalujen man-sivut `man ip`, `man ss`, `man nc`, `man tcpdump`, `man tshark`, `man tcpreplay`, `man sox` sekä `rtl_433`
 * Universal Radio Hacker (URH) -ohjeet/dokumentaatio. Luettavissa: https://github.com/jopohl/urh
 
 
