@@ -213,7 +213,7 @@ URH:lla näin signaalin aikarakenteen, `ASK`-demoduloinnin, alun `1010...` tahdi
 
 
 ## Lähteet
-* Kurssimateriaali:** *Verkkoon tunkeutuminen ja tiedustelu*  kurssisivu ja tehtävänanto (`h7 Analyysi`).
+* Kurssimateriaali: *Verkkoon tunkeutuminen ja tiedustelu*  kurssisivu ja tehtävänanto (`h7 Analyysi`).
 * Universal Radio Hacker (URH) -ohjeet/dokumentaatio. Luettavissa: https://github.com/jopohl/urh
 * Esimerkkisignaali: `merbanan/rtl_433_tests` – `tests/simplisafe/keychain-1M38R-panic.cu8` (`https://github.com/merbanan/rtl_433_tests/blob/master/tests/simplisafe/keychain-1M38R-panic.cu8`).
 * Käyttöjärjestelmän ja työkalujen man-sivut ja dokumentaatio:
